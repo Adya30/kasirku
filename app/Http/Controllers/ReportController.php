@@ -11,9 +11,15 @@ class ReportController extends Controller
 {
     public function index(Request $request)
     {
-        $type = $request->get('type', 'daily');
+        $type = in_array($request->get('type', 'daily'), ['daily', 'monthly'], true) ? $request->get('type', 'daily') : 'daily';
         $date = $request->get('date', Carbon::today()->format('Y-m-d'));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date)) {
+            $date = Carbon::today()->format('Y-m-d');
+        }
         $month = $request->get('month', Carbon::today()->format('Y-m'));
+        if (!preg_match('/^\d{4}-\d{2}$/', (string) $month)) {
+            $month = Carbon::today()->format('Y-m');
+        }
 
         $transactions = collect();
         $summary = [

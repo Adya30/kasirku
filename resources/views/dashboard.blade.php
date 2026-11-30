@@ -129,8 +129,8 @@
     document.addEventListener('DOMContentLoaded', () => {
         const ctx = document.getElementById('salesTrendChart').getContext('2d');
         
-        const labels = {!! $chartLabels !!};
-        const data = {!! $chartData !!};
+                 const labels = @json($chartLabels);
+         const data = @json($chartData);
         
         const gradient = ctx.createLinearGradient(0, 0, 0, 250);
         gradient.addColorStop(0, 'rgba(59, 130, 246, 0.35)');

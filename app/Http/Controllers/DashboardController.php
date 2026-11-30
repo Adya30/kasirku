@@ -53,8 +53,8 @@ class DashboardController extends Controller
             'totalProductsCount' => $totalProductsCount,
             'salesThisMonth' => $salesThisMonth,
             'recentTransactions' => $recentTransactions,
-            'chartLabels' => json_encode($chartLabels),
-            'chartData' => json_encode(array_values($chartData)),
+            'chartLabels' => $chartLabels,
+            'chartData' => array_values($chartData),
             'monthName' => Carbon::now()->translatedFormat('F Y'),
         ]);
     }

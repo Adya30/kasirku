@@ -34,20 +34,32 @@ class CashierController extends Controller
             $totalPrice = 0;
             $detailsData = [];
 
+            // Aggregate quantities per product to avoid stock bypass when the
+            // same product is submitted multiple times in a single cart.
+            $quantities = [];
             foreach ($request->cart as $item) {
-                $product = Product::lockForUpdate()->find($item['id']);
+                $id = (int) $item['id'];
+                $quantities[$id] = ($quantities[$id] ?? 0) + (int) $item['qty'];
+            }
 
-                if ($product->stock < $item['qty']) {
+            foreach ($quantities as $productId => $qty) {
+                $product = Product::lockForUpdate()->find($productId);
+
+                if (!$product) {
+                    throw new Exception('Produk tidak ditemukan.');
+                }
+
+                if ($product->stock < $qty) {
                     throw new Exception("Stok produk '{$product->name}' tidak mencukupi (Tersisa: {$product->stock}).");
                 }
 
-                $subtotal = $product->price * $item['qty'];
+                $subtotal = $product->price * $qty;
                 $totalPrice += $subtotal;
 
                 $detailsData[] = [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
-                    'quantity' => $item['qty'],
+                    'quantity' => $qty,
                     'price' => $product->price,
                     'subtotal' => $subtotal,
                     'product_model' => $product

@@ -16,14 +16,6 @@
                 <span class="font-semibold">{{ session('status') }}</span>
             </div>
             
-            @if(session('demo_reset_link'))
-                <div class="mt-2 pt-2 border-t border-emerald-200">
-                    <p class="text-slate-600 font-semibold mb-1 text-[11px]">Demo Mode:</p>
-                    <a href="{{ session('demo_reset_link') }}" class="inline-block py-1.5 px-3 bg-blue-600 text-white hover:bg-blue-700 font-bold rounded-lg transition-all text-[11px] select-all shadow-md">
-                        Klik Langsung di Sini untuk Reset Password
-                    </a>
-                </div>
-            @endif
         </div>
     @endif
 

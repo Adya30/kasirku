@@ -85,14 +85,7 @@
                             </td>
                             <td class="py-4 px-6 text-center">
                                 <div class="flex items-center justify-center gap-2">
-                                    <button @click="openEditModal({
-                                        id: '{{ $product->id }}',
-                                        barcode: '{{ $product->barcode }}',
-                                        name: '{{ $product->name }}',
-                                        category: '{{ $product->category }}',
-                                        stock: '{{ $product->stock }}',
-                                        price: '{{ $product->price }}'
-                                    })" class="p-2 text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 rounded-xl transition-colors">
+                                    <button @click="openEditModal(@json($product))" class="p-2 text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 rounded-xl transition-colors">
                                         <i class="fas fa-edit w-4 h-4"></i>
                                     </button>
 

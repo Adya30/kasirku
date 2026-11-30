@@ -33,6 +33,10 @@ class ProfileController extends Controller
             'new_password' => 'nullable|string|min:6|confirmed',
         ]);
 
+        if ($user->email !== $validated['email']) {
+            $user->email_verified_at = null;
+        }
+
         $user->name = $validated['name'];
         $user->email = $validated['email'];
 

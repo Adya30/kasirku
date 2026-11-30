@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
+use Carbon\Carbon;
 
 class AuthController extends Controller
 {
@@ -56,26 +57,30 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user) {
-            return back()->withErrors(['email' => 'Email tidak terdaftar dalam sistem.']);
+        // Selalu respon sama untuk mencegah user enumeration.
+        if ($user) {
+            $token = Str::random(60);
+
+            DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $request->email],
+                [
+                    'token' => Hash::make($token),
+                    'created_at' => now()
+                ]
+            );
+
+            $resetUrl = route('password.reset', ['token' => $token, 'email' => $request->email]);
+
+            // Jangan bocorkan token reset di response/session. URL hanya dicatat
+            // pada mode debug (lokal) untuk keperluan demo; produksi tidak mencatatnya.
+            if (config('app.debug')) {
+                logger()->debug('Password reset link generated', ['url' => $resetUrl]);
+            } else {
+                logger()->info('Password reset link generated', ['email' => $request->email]);
+            }
         }
 
-        $token = Str::random(60);
-
-        DB::table('password_reset_tokens')->updateOrInsert(
-            ['email' => $request->email],
-            [
-                'token' => Hash::make($token),
-                'created_at' => now()
-            ]
-        );
-
-        $resetUrl = route('password.reset', ['token' => $token, 'email' => $request->email]);
-
-        return back()->with([
-            'status' => 'Kami telah mengirimkan instruksi ke log sistem.',
-            'demo_reset_link' => $resetUrl
-        ]);
+        return back()->with('status', 'Jika email terdaftar, kami telah mengirimkan instruksi reset password.');
     }
 
     public function resetPasswordForm(Request $request, $token)
@@ -96,7 +101,9 @@ class AuthController extends Controller
 
         $tokenRow = DB::table('password_reset_tokens')->where('email', $request->email)->first();
 
-        if (!$tokenRow || !Hash::check($request->token, $tokenRow->token)) {
+        $expireMinutes = (int) config('auth.passwords.users.expire', 60);
+
+        if (!$tokenRow || !Hash::check($request->token, $tokenRow->token) || Carbon::parse($tokenRow->created_at)->addMinutes($expireMinutes)->isPast()) {
             return back()->withErrors(['email' => 'Token reset password tidak valid atau sudah kadaluarsa.']);
         }
 

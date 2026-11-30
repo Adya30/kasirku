@@ -59,14 +59,14 @@
          @toast.window="addToast($event.detail.message, $event.detail.type)"
          x-init="
             @if(session('success'))
-                $dispatch('toast', { message: '{{ session('success') }}', type: 'success' });
+                $dispatch('toast', { message: @json(session('success')), type: 'success' });
             @endif
             @if(session('error'))
-                $dispatch('toast', { message: '{{ session('error') }}', type: 'error' });
+                $dispatch('toast', { message: @json(session('error')), type: 'error' });
             @endif
             @if($errors->any())
                 @foreach($errors->all() as $error)
-                    $dispatch('toast', { message: '{{ $error }}', type: 'error' });
+                    $dispatch('toast', { message: @json($error), type: 'error' });
                 @endforeach
             @endif
          ">
